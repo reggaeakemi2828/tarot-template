@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔮 タロット テンプレ生成</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Noto+Serif+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:          #0d0720;
+  --gold:        #c9a84c;
+  --gold-light:  #e4c87a;
+  --gold-dim:    rgba(201,168,76,0.18);
+  --purple-card: rgba(22,10,48,0.82);
+  --border:      rgba(201,168,76,0.2);
+  --border-hover:rgba(201,168,76,0.5);
+  --text:        #ede8f8;
+  --muted:       #7a6fa8;
+  --green:       #6bcf8a;
+}
+
+body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 75% 55% at 10% 35%, rgba(80,15,150,0.38) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 90% 10%, rgba(35,8,90,0.42) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 55% 95%, rgba(55,0,75,0.28) 0%, transparent 55%);
+  color: var(--text);
+  font-family: 'Noto Serif JP', Georgia, serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2.2rem 1.2rem 5rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Header ── */
+header { text-align: center; margin-bottom: 2rem; }
+
+.logo {
+  font-size: 2.4rem;
+  display: block;
+  margin-bottom: 0.5rem;
+  filter: drop-shadow(0 0 14px rgba(201,168,76,0.55));
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--gold-light);
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 22px rgba(201,168,76,0.4);
+}
+
+.header-sub { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.14em; margin-top: 0.3rem; }
+
+.divider {
+  width: 110px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0.9rem auto;
+}
+
+.date { font-size: 0.83rem; color: var(--muted); letter-spacing: 0.06em; }
+
+/* ── Tabs ── */
+.tab-nav {
+  display: flex;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-bottom: none;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 0.85rem 0.5rem;
+  background: rgba(13,7,32,0.7);
+  border: none;
+  color: var(--muted);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all .25s;
+  line-height: 1.4;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.tab-btn:last-child { border-right: none; }
+.tab-btn:hover { color: var(--gold-light); background: rgba(201,168,76,0.07); }
+.tab-btn.active {
+  background: rgba(201,168,76,0.1);
+  color: var(--gold-light);
+  border-bottom: 2px solid var(--gold);
+  font-weight: 500;
+}
+
+/* ── Tab Panels ── */
+.tab-panel {
+  display: none;
+  background: rgba(13,7,32,0.55);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  padding: 1.6rem 1.2rem;
+  backdrop-filter: blur(10px);
+}
+.tab-panel.active { display: block; }
+
+/* ── Pattern Cards ── */
+.pattern-card {
+  background: var(--purple-card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 1.3rem 1.4rem 1.1rem;
+  margin-bottom: 1.2rem;
+  transition: border-color .25s, box-shadow .25s;
+}
+.pattern-card:last-child { margin-bottom: 0; }
+.pattern-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: 0 0 20px rgba(201,168,76,0.08);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-label {
+  font-size: 0.75rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+
+.btn-copy {
+  padding: 0.35rem 1rem;
+  background: transparent;
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 6px;
+  color: var(--gold);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: inherit;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.btn-copy:hover { background: var(--gold-dim); border-color: var(--gold); }
+.btn-copy.done { border-color: var(--green); color: var(--green); }
+
+.card-body {
+  font-size: 0.9rem;
+  line-height: 2;
+  color: var(--text);
+  white-space: pre-line;
+  word-break: break-all;
+}
+
+/* ── Refresh Button ── */
+.btn-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.4rem;
+  background: rgba(201,168,76,0.08);
+  border: 1px solid rgba(201,168,76,0.35);
+  border-radius: 9px;
+  color: var(--gold-light);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all .25s;
+  margin-bottom: 1.3rem;
+}
+.btn-refresh:hover {
+  background: rgba(201,168,76,0.16);
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgba(201,168,76,0.15);
+}
+.btn-refresh:active { transform: scale(0.97); }
+.btn-refresh .spin { display: inline-block; animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Category Sections (Tab3) ── */
+.cat-section { margin-bottom: 1.6rem; }
+.cat-section:last-child { margin-bottom: 0; }
+
+.cat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 10px 10px 0 0;
+  border-width: 1px 1px 0 1px;
+  border-style: solid;
+}
+.cat-icon { font-size: 1rem; }
+.cat-label-text {
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.cat-card {
+  border-width: 0 1px 1px 1px;
+  border-style: solid;
+  border-radius: 0 0 12px 12px;
+  padding: 1.1rem 1.3rem 1rem;
+  transition: filter .2s;
+}
+.cat-card:hover { filter: brightness(1.1); }
+
+.cat-card .card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.7rem;
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 2rem; left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: rgba(201,168,76,0.94);
+  color: #0d0720;
+  padding: 0.55rem 1.5rem;
+  border-radius: 7px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  z-index: 999;
+  opacity: 0;
+  transition: all .3s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Responsive ── */
+@media (max-width: 560px) {
+  h1 { font-size: 1.4rem; }
+  .tab-btn { font-size: 0.71rem; padding: 0.75rem 0.3rem; }
+  .card-body { font-size: 0.86rem; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="wrap">
+  <header>
+    <span class="logo">🔮</span>
+    <h1>TAROT TEMPLATE</h1>
+    <p class="header-sub">タロット占い師 ✦ テンプレ生成ツール</p>
+    <div class="divider"></div>
+    <p class="date" id="date"></p>
+  </header>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab(1)">新規集客DM</button>
+    <button class="tab-btn" onclick="switchTab(2)">再訪問DM<br><small>（鑑定あり）</small></button>
+    <button class="tab-btn" onclick="switchTab(3)">再訪問DM<br><small>（鑑定なし）</small></button>
+  </div>
+
+  <div id="panel-1" class="tab-panel active"><div id="cards-1"></div></div>
+  <div id="panel-2" class="tab-panel"><div id="cards-2"></div></div>
+  <div id="panel-3" class="tab-panel">
+    <div style="text-align:center">
+      <button class="btn-refresh" onclick="refreshTab3()">
+        <span id="refresh-icon">🔄</span> 別のパターンを見る
+      </button>
+    </div>
+    <div id="cards-3"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── Stars ── */
+(function () {
+  const c = document.getElementById('stars'), x = c.getContext('2d');
+  let s = [];
+  function resize() {
+    c.width = innerWidth; c.height = innerHeight;
+    s = Array.from({length: 200}, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: Math.random() * 1.25 + 0.18, a: Math.random(),
+      d: (Math.random() * 0.005 + 0.0018) * (Math.random() < .5 ? 1 : -1),
+    }));
+  }
+  function draw() {
+    x.clearRect(0, 0, c.width, c.height);
+    s.forEach(p => {
+      p.a += p.d;
+      if (p.a >= 1 || p.a <= 0) p.d *= -1;
+      x.beginPath(); x.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      x.fillStyle = `rgba(210,195,255,${Math.abs(p.a)})`; x.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize', resize); resize(); draw();
+})();
+
+/* ── Date ── */
+document.getElementById('date').textContent =
+  new Date().toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+
+/* ── Tab switching ── */
+function switchTab(n) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`panel-${n}`).classList.add('active');
+  document.querySelectorAll('.tab-btn')[n - 1].classList.add('active');
+}
+
+/* ══════════════════════════════════════
+   固定テンプレ定義
+══════════════════════════════════════ */
+
+/* ── Tab1: 新規集客DM ── */
+const TAB1 = [
+  `主に【復縁】や【複雑恋愛】を得意としており
+これまで沢山のお客様を復縁成就へ導いてまいりました🕊️
+
+突然連絡が減った
+気持ちが離れた気がする...
+そんな不安を抱えながら過ごしていませんか？🌙
+
+私はタロットと数秘術を組み合わせ
+お相手の本音や今後の流れを細かく読み解いております🔮
+
+今のおふたりに必要な行動や
+関係が動くタイミングも丁寧に視ていきます✨
+
+早速、鑑定に入らせていただいてもよろしいでしょうか？☺︎`,
+
+  `その想い、このまま待っているだけでは動きません！🥺
+ですが今のお相手の心を視ると、あなたがまだ知らない"本音"が隠されているようなんです…🔮
+
+「もう無理なのかな…」
+「気持ちが離れてしまったのかな…」
+そんな不安を抱えたまま、一人で苦しんでいませんか？🌙
+
+私は【復縁】や【複雑恋愛】を得意としており、これまで多くのお客様を復縁成就へ導いてまいりました🕊️
+
+私の鑑定では、タロットと数秘術を組み合わせ、お相手の本音や今後の流れを細かく読み解くだけでなく、
+「現実を変えるために、今あなたが何をすべきか」まで具体的にお伝えしております✨
+
+今のおふたりに必要な行動や、関係が動き出すタイミングも丁寧に視させていただきます。
+
+早速、鑑定に入らせていただいてもよろしいでしょうか？💫`,
+
+  `「急に連絡が減った…」「気持ちが離れた気がする…」
+そんな不安を抱えながら、ひとりで過ごしていませんか？🌙
+
+私は【復縁】や【複雑恋愛】を主に得意としており、これまで沢山のお客様を復縁成就へ導いてまいりました🕊️
+
+私の鑑定ではタロットと数秘術を組み合わせ、お相手の本音や今後の流れを細かく読み解くだけでなく、
+「現実を変えるための具体的な行動」を大切にお伝えしております🔮
+
+今のおふたりに必要な行動や、関係が動くタイミングも丁寧に視ていきますね✨
+
+早速、カルテの内容に沿って鑑定に入らせていただいてもよろしいでしょうか？☺︎`,
+];
+
+/* ── Tab2: 再訪問DM（鑑定あり）── */
+const TAB2 = [
+  `〇〇様、その後いかがお過ごしでしょうか？前回の鑑定の後、〇〇様のことがずっと気になっておりまして。あれから状況に何か変化はありましたでしょうか。今のお気持ちや今後の進展の可能性、お相手様が胸に秘めている気になる本音など、改めて詳しく占っていくことができます。まずは今のお相手様の現在のお気持ちについて鑑定させていただいてもよろしいでしょうか？`,
+
+  `〇〇さん、前回の鑑定から少しお時間が経ちましたので、今のお相手様のお気持ちや状況にも変化が出ている可能性があります。特に恋愛はお相手様の環境や心境によって流れが変わりやすいものです。改めて詳しく視てみませんか？`,
+
+  `〇〇さんあれから何か変化はありましたか？恋愛は少しのきっかけで状況が動き出すことがあります。今のお相手がどんな気持ちでいるのか、このご縁がこれからどう進んでいくのか、カルテの内容について改めて鑑定してもよろしいでしょうか？`,
+];
+
+/* ── Tab3: カテゴリ別テンプレ定義 ── */
+const CATEGORIES = [
+  {
+    icon: '💜', label: '復縁',
+    accent: '#c084fc', headerBg: 'rgba(88,28,200,0.18)',
+    cardBg: 'rgba(38,0,85,0.78)', border: 'rgba(167,139,250,0.32)',
+    bodies: [
+      `お相手の心の奥を視ると、別れてからも消えていない大切な想いが浮かびあがってきました🌙胸にしまい込んだ本音が、今まさに動き出そうとしています。あの日から続くご縁は、まだ確かに繋がっています。`,
+      `カードに映し出されたのは、あなたへの想いを今もひっそりと抱えるお相手の姿でした🔮心の奥に眠るその本音は、想像以上に深く、大切なものでした。今後の流れが、静かに変わり始めています。`,
+      `お相手があなたとのことを何度も振り返っているのが、カードに映し出されました✨心の奥に眠る大切な気持ちが、今後の流れを静かに動かそうとしています。このご縁はまだ終わっていません。`,
+    ],
+  },
+  {
+    icon: '💗', label: '恋愛（片思い・好きな人）', generalOnly: true,
+    accent: '#f9a8d4', headerBg: 'rgba(190,24,93,0.18)',
+    cardBg: 'rgba(75,5,45,0.78)', border: 'rgba(244,114,182,0.32)',
+    bodies: [
+      `今すぐ知ってほしいお相手の本音が、カードに映し出されました💗あなたへの気持ちを誰にも言えずに、心の奥でそっと温め続けているようです。その想いが今、動き出そうとしています。`,
+      `お相手の心の奥を視ると、あなたのことが頭から離れていないことが分かりました🌸大切な想いが今、静かに溢れ出しそうになっています。二人のご縁が、新たな局面を迎えています。`,
+      `カードが映し出したのは、あなたを強く意識するお相手の本音でした✨まだ言葉にできないその大切な気持ちが、今後の流れに大きく影響してきそうです。`,
+    ],
+  },
+  {
+    icon: '🖤', label: '禁断の恋（不倫・複雑恋愛）',
+    accent: '#fca5a5', headerBg: 'rgba(120,0,20,0.28)',
+    cardBg: 'rgba(28,0,8,0.88)', border: 'rgba(185,28,28,0.38)',
+    bodies: [
+      `複雑な状況の中でも、お相手の心の奥にある本音がカードにはっきりと映し出されました🔮誰にも打ち明けられない大切な想いが、今も確かにそこにあります。このご縁は深く、繋がっています。`,
+      `困難な状況を越えてもなお、お相手の心はあなたへと向かっています✨隠さなければならない想いの深さが、カードを通して静かに伝わってきました。今後の流れが動き始めています。`,
+      `お相手の心の奥で揺れ続ける本音が、カードにくっきりと映し出されました🌙複雑に絡まった想いの中にも、大切なご縁の光が見えています。今がその流れを変える大切な時です。`,
+    ],
+  },
+  {
+    icon: '💍', label: '結婚', generalOnly: true,
+    accent: '#e4c87a', headerBg: 'rgba(160,120,20,0.18)',
+    cardBg: 'rgba(55,35,0,0.78)', border: 'rgba(201,168,76,0.35)',
+    bodies: [
+      `お相手の心の奥にある、お二人の未来への大切な気持ちがカードに映し出されました💍まだ言葉にはしていない本音が、今後の流れに大きく影響してきそうです。`,
+      `カードを読み解くと、お相手がお二人の将来についてとても真剣に考えていることが分かりました✨その想いの深さと本音が、静かに動き出しています。大切な局面が近づいています。`,
+      `お相手の心に秘めた将来への想いと本音が、カードにはっきりと浮かびあがってきました🌙お二人の未来に向けて、今後の流れが大切なタイミングを迎えています。`,
+    ],
+  },
+  {
+    icon: '✨', label: 'その他', generalOnly: true,
+    accent: '#93c5fd', headerBg: 'rgba(29,78,216,0.18)',
+    cardBg: 'rgba(8,25,75,0.78)', border: 'rgba(96,165,250,0.32)',
+    bodies: [
+      `今すぐ知ってほしいお相手の本音が、カードに映し出されました✨まだ言葉にできない大切な気持ちを、心の奥にひっそりと抱えているようです。お二人のご縁が、今動き始めています。`,
+      `お相手の心の奥を視ると、あなたがまだ知らない大切な気持ちが浮かびあがってきました🌙二人のご縁は、あなたが思うよりずっと深く繋がっています。今後の流れに大きな動きがありそうです。`,
+      `カードを読み解くほどに、お相手の本音があなたへと向かっているのを感じます🔮心の奥に大切にしまわれた想いが、今後の流れに静かな変化をもたらしています。`,
+    ],
+  },
+];
+
+/* ── Tab3: ランダム冒頭リスト ── */
+const PREFIXES = [
+  '隠された【本音】😳',
+  '隠された【迷い】😖',
+  '隠された【決意】✨',
+  '隠された【未練】💭',
+  '隠された【願い】🌙',
+  '隠された【葛藤】💔',
+  '隠された【覚悟】🔥',
+  '隠された【後悔】🥺',
+  '隠された【きっかけ】🍀',
+  '隠された【未来への想い】💞',
+];
+
+/* ── 末尾疑問文：復縁・禁断の恋用（復縁ワードOK） ── */
+const QUESTIONS_FUKUEN = [
+  'お相手が今、あなたのことをどう思っているかを視てみましょうか？',
+  'お相手が復縁について考えている可能性を探ってみてもいいですか？',
+  'お相手が今、他に気になる人がいるかどうか占ってみましょうか？',
+  'お相手が今、あなたに対して未練を持っているかどうか確認してみますか？',
+  '今後のお相手の気持ちの変化を占ってみてもいいですか？',
+  'お二人が復縁できる可能性を詳しく視てみましょうか？',
+  '復縁が叶うとしたら、それはいつ頃になるか占ってみましょうか？',
+  '復縁に向けて具体的にどんな行動を取るべきか見てみてもいいですか？',
+  '今、復縁に向けて優先すべきことを知っておきますか？',
+  '復縁を遠ざけてしまう可能性のある行動について占ってみますか？',
+  'お相手の今の状況を占ってみてもいいですか？',
+  'お相手に新しい恋愛の可能性があるかどうか見てみましょうか？',
+  'お相手が今、あなたと連絡を取りたいと思っているかどうか視てみますか？',
+  'お相手の仕事や家庭の状況を確認してみてもいいですか？',
+  'お相手が現在抱えている悩みや迷いを占ってみますか？',
+  'あなたからお相手に連絡するタイミングを占ってみますか？',
+  'お相手の方から連絡が来る可能性について見てみましょうか？',
+  'どのタイミングで連絡を取ると復縁に繋がるか占ってみましょうか？',
+  'お相手と直接会うのに最適な時期を知っておきますか？',
+  'どの連絡手段が一番効果的か視てみてもいいですか？',
+  'お相手があなたとの思い出をどう感じているかを視てみましょうか？',
+  'お相手が別れを後悔しているかどうか占ってみてもいいですか？',
+  'お相手が別れを選んだ理由を深く探ってみますか？',
+  '今のお相手の恋愛観や価値観について知っておきますか？',
+  'どのようなきっかけがあればお相手が復縁を考えるのか見てみましょうか？',
+  'あなたとお相手が魂レベルで繋がっているかどうか視てみてもいいですか？',
+  'お二人がツインレイやソウルメイトの関係かどうか占ってみましょうか？',
+  '復縁を引き寄せるためにできるスピリチュアルなことを知っておきますか？',
+  'お相手との縁がまだ繋がっているかどうか確認してみますか？',
+  '復縁した場合、あなたが本当に幸せになれるか占ってみましょうか？',
+];
+
+/* ── 末尾疑問文：恋愛・結婚・その他用（万人向け） ── */
+const QUESTIONS_GENERAL = [
+  'お相手が今、あなたのことをどう思っているかを視てみましょうか？',
+  'お相手が今、心の奥で感じていることを視てみましょうか？',
+  'お二人のご縁が今後どう動いていくか確認してみますか？',
+  '今のお相手の本当の気持ちを知っておきますか？',
+  'あなたの今後の運命がどう変わるか占ってみてもよろしいですか？',
+  '今後のお相手の気持ちの変化を占ってみてもいいですか？',
+  'お相手が今、他に気になる人がいるかどうか占ってみましょうか？',
+  'お相手の今の状況を占ってみてもいいですか？',
+  'お相手が今、あなたと連絡を取りたいと思っているかどうか視てみますか？',
+  'お相手が現在抱えている悩みや迷いを占ってみますか？',
+  'あなたからお相手に連絡するタイミングを占ってみますか？',
+  'お相手の方から連絡が来る可能性について見てみましょうか？',
+  'お相手と直接会うのに最適な時期を知っておきますか？',
+  '今のお相手の恋愛観や価値観について知っておきますか？',
+  'あなたとお相手が魂レベルで繋がっているかどうか視てみてもいいですか？',
+  'お二人がツインレイやソウルメイトの関係かどうか占ってみましょうか？',
+  'お相手の本音を今すぐ視てみてもよろしいですか？',
+  'お二人の未来に何が待っているか占ってみましょうか？',
+  'お相手が今あなたに伝えたいことを読み解いてみましょうか？',
+  'お相手の心の奥にある本音を詳しく視てみますか？',
+  'お相手が次にどんな行動を起こすか視てみましょうか？',
+  '今後のお二人の関係の流れを占ってみてもよろしいですか？',
+  'お相手があなたのことを特別に感じているかどうか確かめてみますか？',
+  'お二人のご縁の深さを改めて確認してみてもいいですか？',
+  'どの連絡手段が一番効果的か視てみてもいいですか？',
+  'お相手と直接会ったとき、どんな変化が生まれるか占ってみましょうか？',
+  'お相手の仕事や生活の状況を確認してみてもいいですか？',
+  'お二人の間に新たな動きが生まれる時期を占ってみますか？',
+  'お相手があなたへ抱く気持ちの深さを視てみましょうか？',
+  '今のお二人に必要なことを一緒に確認してみましょうか？',
+];
+
+/* ── ランダムユーティリティ ── */
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* ══════════════════════════════════════
+   カード描画
+══════════════════════════════════════ */
+
+function renderCards(containerId, texts) {
+  const wrap = document.getElementById(containerId);
+  texts.forEach((text, i) => {
+    const card = document.createElement('div');
+    card.className = 'pattern-card';
+    card.innerHTML = `
+      <div class="card-head">
+        <span class="card-label">パターン ${i + 1}</span>
+        <button class="btn-copy" onclick="copy(this)">コピー</button>
+      </div>
+      <div class="card-body">${escHtml(text)}</div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function buildTab3Sections() {
+  const container = document.getElementById('cards-3');
+  container.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const body     = pickRandom(cat.bodies);
+    const prefix   = pickRandom(PREFIXES);
+    const question = pickRandom(cat.generalOnly ? QUESTIONS_GENERAL : QUESTIONS_FUKUEN);
+    const fullText = `${prefix}\n${body}\n${question}`;
+
+    const sec = document.createElement('div');
+    sec.className = 'cat-section';
+    sec.innerHTML = `
+      <div class="cat-header" style="background:${cat.headerBg};border-color:${cat.border};">
+        <span class="cat-icon">${cat.icon}</span>
+        <span class="cat-label-text" style="color:${cat.accent};">${cat.label}</span>
+      </div>
+      <div class="cat-card" style="background:${cat.cardBg};border-color:${cat.border};">
+        <div class="card-head" style="border-bottom-color:${cat.border};">
+          <span class="card-label" style="color:${cat.accent};">パターン</span>
+          <button class="btn-copy" onclick="copy(this)"
+            style="color:${cat.accent};border-color:${cat.border};">コピー</button>
+        </div>
+        <div class="card-body">${escHtml(fullText)}</div>
+      </div>
+    `;
+    container.appendChild(sec);
+  });
+}
+
+function refreshTab3() {
+  const icon = document.getElementById('refresh-icon');
+  icon.classList.add('spin');
+  setTimeout(() => { buildTab3Sections(); icon.classList.remove('spin'); }, 300);
+}
+
+/* ── 初期描画（ページ読み込み即時） ── */
+renderCards('cards-1', TAB1);
+renderCards('cards-2', TAB2);
+buildTab3Sections();
+
+/* ── コピー ── */
+function copy(btn) {
+  const text = btn.closest('.pattern-card, .cat-card').querySelector('.card-body').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ コピー済み';
+    btn.classList.add('done');
+    showToast('コピーしました');
+    setTimeout(() => { btn.textContent = 'コピー'; btn.classList.remove('done'); }, 2200);
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2100);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
